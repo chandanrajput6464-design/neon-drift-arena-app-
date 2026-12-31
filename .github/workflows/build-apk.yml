@@ -11,6 +11,7 @@ jobs:
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      NPM_CONFIG_LEGACY_PEER_DEPS: "true"
     steps:
       - uses: actions/checkout@v4
 
@@ -25,16 +26,21 @@ jobs:
 
       - name: Accept SDK licenses
         run: |
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          SDKMANAGER="/usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root=/usr/local/lib/android/sdk --licenses >/dev/null 2>&1 || true
+          else
+            yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          fi
 
       - name: Install and build Vite app
         run: |
-          npm install --no-audit --no-fund
+          npm install --no-audit --no-fund --legacy-peer-deps
           npm run build
 
       - name: Setup Capacitor Android
         run: |
-          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install --no-audit --no-fund --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           WEB_DIR="dist"
           [ -d "build" ] && WEB_DIR="build"
           if [ ! -f capacitor.config.json ]; then
