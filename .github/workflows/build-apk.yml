@@ -41,15 +41,21 @@ jobs:
       - name: Setup Capacitor Android
         run: |
           npm install --no-audit --no-fund --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          rm -f capacitor.config.ts
           WEB_DIR="dist"
           [ -d "build" ] && WEB_DIR="build"
-          if [ ! -f capacitor.config.json ]; then
-            npx cap init "Neon Drift Arena" com.chandan.neondriftarena --web-dir "$WEB_DIR"
-          fi
+          cat <<EOF > capacitor.config.json
+          {
+            "appId": "com.chandan.neondriftarena",
+            "appName": "Neon Drift Arena",
+            "webDir": "$WEB_DIR"
+          }
+          EOF
           if [ ! -d android ]; then
             npx cap add android
           fi
           npx cap sync android
+
 
       - name: Build Debug APK
         run: |
